@@ -79,12 +79,15 @@
   </div>
 </main>
 <script>
-  // Isi QR di headunit: #c=<kode 6 digit>&h=<IP,IP>&n=<nama layanan Bonjour>. Setelah # tidak dikirim ke server.
+  // Isi QR di headunit: #c=<kode 6 digit>&h=<IP,IP>&n=<nama layanan Bonjour>&k=<sidik jari
+  // sertifikat headunit, untuk mirror terenkripsi; tidak ada di KlikDash lama>. Setelah # tidak dikirim ke server.
   (function () {
     var q = new URLSearchParams(location.hash.slice(1));
     var code = (q.get('c') || '').replace(/\D/g, '');
     var hosts = (q.get('h') || '').split(',').filter(function (h) { return /^[0-9a-fA-F.:]+$/.test(h); });
     var name = (q.get('n') || '').slice(0, 63);
+    var key = q.get('k') || '';
+    if (!/^[A-Za-z0-9_-]{22}$/.test(key)) key = '';
     if (code.length !== 6) { document.getElementById('empty').hidden = false; return; }
 
     document.getElementById('paired').hidden = false;
@@ -93,7 +96,7 @@
     else document.getElementById('addrLabel').hidden = true;
 
     var params = 'c=' + code + (hosts.length ? '&h=' + encodeURIComponent(hosts.join(',')) : '') +
-      (name ? '&n=' + encodeURIComponent(name) : '');
+      (name ? '&n=' + encodeURIComponent(name) : '') + (key ? '&k=' + key : '');
     var ua = navigator.userAgent;
     var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     var android = /Android/.test(ua);
